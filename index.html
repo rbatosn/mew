@@ -764,7 +764,8 @@
       undefined,
 
       (error) => {
-        console.log("GLB 없음 또는 로딩 실패");
+        alert("GLB 로딩 실패: " + error.message);
+console.error(error);
       }
 
     );
