@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Image AR</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Mythical Pokémon · Mew | Image AR</title>
 
   <script type="importmap">
   {
@@ -14,100 +14,67 @@
     }
   }
   </script>
-/*- CSS -*/
   <style>
-    * {
-      box-sizing: border-box;
+    * { box-sizing: border-box; }
+    :root {
+      color-scheme: dark;
+      --ink: #fff9ff;
+      --muted: #e5d9e9;
+      --pink: #ffc4e6;
+      --glass: rgba(32, 22, 43, .72);
+      --line: rgba(255, 232, 249, .24);
     }
-
-    body {
-      margin: 0;
-      background: #000;
-      overflow: hidden;
-      font-family: sans-serif;
-    }
-
-    #container {
-      width: 100vw;
-      height: 100dvh;
-      position: relative;
-    }
-
-    #status {
-      position: fixed;
-      top: 15px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 10;
-      padding: 10px 16px;
-      color: white;
-      background: #222c;
-      border-radius: 20px;
-      font-size: 13px;
-      white-space: nowrap;
-      pointer-events: none;
-    }
-
-    #touchArea {
-      position: fixed;
-      inset: 0;
-      z-index: 5;
-      touch-action: none;
-      background: transparent;
-    }
-
-    #startButton {
-      display: none;
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 20;
-      padding: 16px 26px;
-      border: 0;
-      border-radius: 12px;
-      background: white;
-      font-size: 17px;
-    }
-
-    #soundButton {
-      display: none;
-      position: fixed;
-      top: 60px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 16;
-      padding: 10px 18px;
-      border: 0;
-      border-radius: 20px;
-      background: white;
-      color: #222;
-      font-size: 14px;
-      font-weight: bold;
-      touch-action: manipulation;
-    }
-
-    #controls {
-      position: fixed;
-      bottom: 25px;
-      left: 0;
-      right: 0;
-      z-index: 15;
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-    }
-
-    #controls button {
-      padding: 10px 16px;
-      border: 0;
-      border-radius: 20px;
-      background: #000;
-      color: white;
-      font-size: 13px;
-      white-space: nowrap;
-      touch-action: manipulation;
-    }
+    body { margin: 0; background: #000; overflow: hidden; color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    /* 마커 AR용 HUD: 터치 조작 영역과 분리 */
+    .hud { position: fixed; z-index: 2000; left: 16px; right: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: none; }
+    .top-hud { top: calc(12px + env(safe-area-inset-top, 0px)); align-items: flex-start; }
+    .bottom-hud { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+    .glass { background: var(--glass); border: 1px solid var(--line); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 5px 20px rgba(12, 5, 20, .18); }
+    .brand { min-width: 0; max-width: 100%; padding: 11px 14px 10px; border-radius: 18px; }
+    .eyebrow { display: flex; align-items: center; gap: 6px; font-size: 9px; font-weight: 700; letter-spacing: .14em; color: var(--pink); line-height: 1; }
+    .eyebrow svg { width: 12px; height: 12px; flex-shrink: 0; }
+    h1 { margin: 5px 0 7px; font-size: clamp(16px, 4.5vw, 21px); font-weight: 750; letter-spacing: -.04em; line-height: 1.05; }
+    #status { display: flex; align-items: center; gap: 6px; font-size: 11px; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; }
+    #status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #e5d9e9; flex: 0 0 6px; }
+    #status[data-state="search"]::before { background: #e1caff; animation: pulse 1.7s ease-in-out infinite; }
+    #status[data-state="found"]::before { background: var(--pink); box-shadow: 0 0 9px #ffaddd; }
+    #status[data-state="error"]::before { background: #ff987c; }
+    @keyframes pulse { 50% { opacity: .45; } }
+    button { font: inherit; color: var(--ink); cursor: pointer; touch-action: manipulation; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+    button:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+    .icon-button { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 17px; padding: 0; flex: 0 0 48px; }
+    .icon-button svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .icon-button:active { transform: scale(.94); background: rgba(119, 65, 110, .85); }
+    #soundButton { display: none; }
+    #soundButton svg { vertical-align: middle; }
+    #soundButton[aria-pressed="true"] { color: var(--pink); }
+    #soundButton .sound-on, #soundButton[aria-pressed="true"] .sound-off { display: none; }
+    #soundButton[aria-pressed="true"] .sound-on { display: inline; }
+    .encounter { display: flex; align-items: center; gap: 11px; min-width: 0; border-radius: 18px; padding: 10px 13px 10px 10px; }
+    .signal { width: 34px; height: 34px; display: grid; place-items: center; flex-shrink: 0; border: 1px solid rgba(255,196,230,.42); border-radius: 50%; color: var(--pink); background: rgba(255,196,230,.09); }
+    .signal svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+    #encounter[data-found="true"] .signal { box-shadow: inset 0 0 12px rgba(255,196,230,.16), 0 0 12px rgba(255,196,230,.18); }
+    #encounter-label { font-size: 9px; line-height: 1.15; color: var(--pink); font-weight: 700; letter-spacing: .12em; }
+    #encounter-name { margin-top: 3px; font-size: 17px; font-weight: 750; letter-spacing: -.03em; line-height: 1.05; }
+    .distance { display: flex; flex-direction: column; gap: 4px; padding-left: 12px; border-left: 1px solid var(--line); align-self: stretch; justify-content: center; white-space: nowrap; }
+    .distance-label { font-size: 9px; color: var(--muted); font-weight: 650; letter-spacing: .08em; }
+    #distance-value { font-size: 15px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+    #startButton { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2001; padding: 15px 22px; border: 1px solid var(--line); border-radius: 16px; background: #f4d4eb; color: #39233d; font-size: 15px; font-weight: 700; white-space: nowrap; }
+    #discovery { position: fixed; z-index: 2000; top: calc(106px + env(safe-area-inset-top, 0px)); left: 50%; transform: translate(-50%, -8px); max-width: calc(100% - 32px); padding: 9px 14px; border-radius: 14px; color: var(--pink); font-size: 10px; font-weight: 750; letter-spacing: .13em; white-space: nowrap; opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; }
+    #discovery.visible { opacity: 1; transform: translate(-50%, 0); }
+    @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+    @media (max-width: 340px) { .hud { left: 10px; right: 10px; gap: 8px; } .brand { padding: 10px; } .encounter { gap: 7px; padding: 9px; } .distance { padding-left: 8px; } }
+    #container { width: 100vw; height: 100dvh; position: relative; }
+    #touchArea { position: fixed; inset: 0; z-index: 5; touch-action: none; background: transparent; }
+    #scanGuide { position: fixed; z-index: 1999; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .25s; }
+    #scanGuide.visible { opacity: 1; }
+    .scan-frame { position: relative; width: min(65vw, 35dvh, 300px); aspect-ratio: 0.71; filter: drop-shadow(0 1px 4px #27172a99); }
+    .scan-frame i { position: absolute; width: 23px; height: 23px; border: 2px solid var(--pink); }
+    .scan-frame i:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 10px; }
+    .scan-frame i:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 10px; }
+    .scan-frame i:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 10px; }
+    .scan-frame i:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 10px; }
+    #tracking-value { font-size: 12px; font-weight: 700; line-height: 1; color: var(--ink); }
   </style>
 </head>
 
@@ -116,14 +83,28 @@
   <div id="container"></div>
   <div id="touchArea"></div>
 
-  <div id="status">AR 준비 중...</div>
-
-  <button id="startButton">카메라 시작</button>
-  <button id="soundButton">소리 켜기</button>
-
-  <div id="controls">
-    <button id="reset">초기화</button>
-  </div>
+  <header class="hud top-hud">
+    <div class="brand glass">
+      <div class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c1.6 7.3 4.7 10.4 12 12-7.3 1.6-10.4 4.7-12 12C10.4 16.7 7.3 13.6 0 12 7.3 10.4 10.4 7.3 12 0Z"/></svg> IMAGE EXPLORATION</div>
+      <h1>Mythical Pokémon</h1>
+      <div id="status" data-state="search" role="status" aria-live="polite">AR 준비 중…</div>
+    </div>
+    <button id="soundButton" class="icon-button glass" type="button" aria-label="소리 켜기" aria-pressed="false" title="소리 켜기">
+      <svg class="sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z M16 9l5 6m0-6-5 6"/></svg>
+      <svg class="sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>
+    </button>
+  </header>
+  <div id="scanGuide" aria-hidden="true"><div class="scan-frame"><i></i><i></i><i></i><i></i></div></div>
+  <div id="discovery" class="glass" aria-hidden="true">✦ MYTHICAL POKÉMON DISCOVERED</div>
+  <button id="startButton" type="button">카메라 다시 시작</button>
+  <footer id="controls" class="hud bottom-hud">
+    <div id="encounter" class="encounter glass" data-found="false">
+      <span class="signal" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" stroke-dasharray="2 2"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg></span>
+      <div><div id="encounter-label">MYTHICAL SIGNAL</div><div id="encounter-name">탐색 중</div></div>
+      <div class="distance"><span class="distance-label">TRACKING</span><span id="tracking-value">STANDBY</span></div>
+    </div>
+    <button id="reset" class="icon-button glass" type="button" aria-label="콘텐츠 위치 및 크기 초기화" title="콘텐츠 초기화"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+  </footer>
 
   <script type="module">
 
@@ -135,13 +116,28 @@
     const startButton = document.getElementById("startButton");
     const soundButton = document.getElementById("soundButton");
     const touchArea = document.getElementById("touchArea");
+    const encounter = document.getElementById("encounter");
+    const encounterLabel = document.getElementById("encounter-label");
+    const encounterName = document.getElementById("encounter-name");
+    const trackingValue = document.getElementById("tracking-value");
+    const discovery = document.getElementById("discovery");
+    const scanGuide = document.getElementById("scanGuide");
+    let discovered = false;
+    let discoveryTimer;
+    function setStatus(message, state = "search") {
+      status.textContent = message;
+      status.dataset.state = state;
+    }
 
 
     // AR 초기 설정
     const mindarThree = new MindARThree({
       container: document.querySelector("#container"),
       imageTargetSrc: "./targets.mind",
-      maxTrack: 1
+      maxTrack: 1,
+      uiScanning: "no",
+      uiLoading: "no",
+      uiError: "no"
     });
 
     const { renderer, scene, camera } = mindarThree;
@@ -157,7 +153,7 @@
     anchor.group.add(backgroundMoveGroup);
     anchor.group.add(imageMoveGroup);
 
-    // 배경 이미지는 중앙에 고정하고, 영상은 아래쪽에 배치
+    // 비눗방울은 뮤의 초기 중심에 배치하고 영상은 아래쪽에 배치
     const imageHome = new THREE.Vector3(0, 0, 0);
 
     // 조명
@@ -177,11 +173,13 @@
     const MODEL_HEIGHT_OFFSET = 0.03;
     const MODEL_VERTICAL_OFFSET = 0.35;
     const VIDEO_TOP_GAP = 0.20;
-    const BACKDROP_SCALE = 2.00;
-    const BACKDROP_DEPTH = -0.08;
+    const BUBBLE_SCALE = 1.18;      // 모델의 경계 대각선 대비 비눗방울 크기
+    const BUBBLE_OPACITY = 1.0;     // PNG 자체 투명도 유지
+    const BUBBLE_Y_OFFSET = 0.0;    // 비눗방울 중심 높이 조절
+    const BUBBLE_VIDEO_GAP = 0.225; // 비눗방울 아래와 영상 사이 간격
     // 콘텐츠 urls
     const VIDEO_FILE = "./background.mp4";
-    const IMAGE_FILE = "./background.jpg";
+    const IMAGE_FILE = "./bubble.png";
     const MODEL_FILE = "./model.glb";
 
     // 영상 재생바 (마커 가로 길이 1 기준, 영상 가로 길이와 같은 길이)
@@ -211,6 +209,11 @@
     // 이미지 
     let imageMesh = null;
     let imageTexture = null;
+    let bubbleBounds = null;
+    let imageAspect = 1;
+    let videoRatio = null;
+    let modelFailed = false;
+    let bubbleFailed = false;
 
     // 영상 재생바
     let videoBar = null;
@@ -221,17 +224,49 @@
     const loader = new GLTFLoader();
 
 
-    // 상태 표시
+    // 마커 인식 상태에 따른 탐험형 UI
     function updateStatus() {
-
-      if (!started) {
-        status.textContent = "카메라 대기 중";
-      } else if (targetVisible) {
-        status.textContent = "마커 인식 완료";
-      } else {
-        status.textContent = "마커를 카메라에 비춰주세요";
+      const found = started && targetVisible && !!modelRoot;
+      const scanning = started && !targetVisible;
+      scanGuide.classList.toggle("visible", scanning);
+      encounter.dataset.found = String(found);
+      encounterLabel.textContent = found ? "NO. 0151 · PSYCHIC" : "MYTHICAL SIGNAL";
+      encounterName.textContent = found ? "Mew · 뮤" : targetVisible ? "신호 감지" : "탐색 중";
+      trackingValue.textContent = targetVisible ? "LOCKED" : started ? "SCAN" : "STANDBY";
+      if (!started) setStatus("카메라 준비 중…");
+      else if (!targetVisible) setStatus("포스터를 카메라에 비춰주세요");
+      else if (modelFailed || bubbleFailed || videoFailed) setStatus("일부 콘텐츠를 불러오지 못했어요", "error");
+      else if (found) setStatus("환상의 포켓몬 발견", "found");
+      else setStatus("뮤의 신호를 불러오는 중…");
+      if (found && !discovered) {
+        clearTimeout(discoveryTimer);
+        discovery.classList.add("visible");
+        discoveryTimer = setTimeout(() => discovery.classList.remove("visible"), 2200);
+      } else if (!found && discovered) {
+        clearTimeout(discoveryTimer);
+        discovery.classList.remove("visible");
       }
+      discovered = found;
+    }
 
+    // 초기 모델 경계에 맞춰 비눗방울을 배치하고, 영상이 겹칠 경우에만 아래로 이동.
+    // 기존의 개별 이동/핀치 조작은 유지합니다.
+    function layoutBubbleAndVideo() {
+      if (imageMesh) {
+        imageMesh.visible = !!bubbleBounds;
+        if (bubbleBounds) {
+          const d = bubbleBounds.diameter * BUBBLE_SCALE;
+          imageMesh.scale.set(d * Math.max(1, imageAspect), d * Math.max(1, 1 / imageAspect), 1);
+          imageMesh.position.set(0, bubbleBounds.y + BUBBLE_Y_OFFSET, MODEL_HEIGHT_OFFSET);
+        }
+      }
+      if (backgroundMesh && videoRatio !== null && bubbleBounds && imageMesh) {
+        const bubbleHeight = bubbleBounds.diameter * BUBBLE_SCALE * Math.max(1, 1 / imageAspect);
+        const bottom = bubbleBounds.y + BUBBLE_Y_OFFSET - bubbleHeight / 2;
+        const newHomeY = Math.min(-VIDEO_TOP_GAP, bottom - BUBBLE_VIDEO_GAP) - videoRatio / 2;
+        backgroundMoveGroup.position.y += newHomeY - videoHomeY;
+        videoHomeY = newHomeY;
+      }
     }
 
 
@@ -306,6 +341,8 @@
 
       backgroundMesh = plane;
       backgroundTexture = texture;
+      videoRatio = ratio;
+      layoutBubbleAndVideo();
 
       // 영상 바로 아래에 재생바 생성
       createVideoBar(ratio);
@@ -340,7 +377,7 @@
       const fill = new THREE.Mesh(
         new THREE.PlaneGeometry(1, VIDEO_BAR_HEIGHT),
         new THREE.MeshBasicMaterial({
-          color: 0xffffff,
+          color: 0xffc4e6,
           side: THREE.DoubleSide
         })
       );
@@ -423,30 +460,24 @@
         return;
       }
 
-      const ratio = mediaHeight / mediaWidth;
-
-      const geometry = new THREE.PlaneGeometry(
-        BACKDROP_SCALE,
-        ratio * BACKDROP_SCALE
-      );
-
+      imageAspect = mediaWidth / mediaHeight;
+      const geometry = new THREE.PlaneGeometry(1, 1);
       const material = new THREE.MeshBasicMaterial({
         map: texture,
-        side: THREE.DoubleSide
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: BUBBLE_OPACITY,
+        depthWrite: false,
+        depthTest: false
       });
-
-      const plane = new THREE.Mesh(
-        geometry,
-        material
-      );
-
-      // 큰 배경 이미지는 영상과 뮤보다 뒤쪽에 배치
-      plane.position.set(0, 0, BACKDROP_DEPTH);
-      plane.renderOrder = -1;
+      const plane = new THREE.Mesh(geometry, material);
+      // 뮤와 같은 깊이에서, PNG의 투명한 표면을 모델 위에 합성합니다.
+      plane.renderOrder = 100;
+      plane.visible = false;
       imageMoveGroup.add(plane);
-
       imageMesh = plane;
       imageTexture = texture;
+      layoutBubbleAndVideo();
 
     }
 
@@ -481,7 +512,9 @@
         undefined,
 
         () => {
-          console.log("배경 이미지 로딩 실패");
+          console.log("비눗방울 이미지 로딩 실패");
+          bubbleFailed = true;
+          if (started) updateStatus();
         }
 
       );
@@ -508,7 +541,8 @@
 
       clearBackground();
 
-      // 이미지는 처음부터 항상 표시 중이므로, 영상이 사라진 뒤 이미지 위치만 다시 계산
+      // 영상만 제거하고 비눗방울과 뮤는 유지
+      if (started) updateStatus();
     }
 
 
@@ -531,8 +565,9 @@
         // 브라우저의 사용자 조작 요구
         if (error.name === "NotAllowedError") {
 
-          soundButton.textContent = "영상 재생 · 소리 켜기";
-          soundButton.style.display = "block";
+          soundButton.setAttribute("aria-label", "영상 재생 · 소리 켜기");
+          soundButton.title = "영상 재생 · 소리 켜기";
+          soundButton.style.display = "grid";
 
         } else {
 
@@ -599,7 +634,7 @@
 
         if (targetVisible) {
 
-          soundButton.style.display = "block";
+          soundButton.style.display = "grid";
           updateSoundButton();
 
           playBackgroundVideo();
@@ -635,9 +670,10 @@
     // 소리 켜기 / 끄기
     function updateSoundButton() {
 
-      soundButton.textContent = soundEnabled
-        ? "소리 끄기"
-        : "소리 켜기";
+      const label = soundEnabled ? "소리 끄기" : "소리 켜기";
+      soundButton.setAttribute("aria-label", label);
+      soundButton.setAttribute("aria-pressed", String(soundEnabled));
+      soundButton.title = label;
 
     }
 
@@ -703,6 +739,8 @@
 
         if (!Number.isFinite(maxDimension) || maxDimension <= 0) {
           console.log("모델 크기 계산 오류");
+          modelFailed = true;
+          if (started) updateStatus();
           return;
         }
 
@@ -731,6 +769,12 @@
 
         modelMoveGroup.add(orientationGroup);
         modelMoveGroup.position.set(0, MODEL_VERTICAL_OFFSET, 0);
+        bubbleBounds = {
+          diameter: Math.hypot(size.x, size.y, size.z) * initialFitScale,
+          y: MODEL_VERTICAL_OFFSET + size.y * initialFitScale / 2
+        };
+        layoutBubbleAndVideo();
+        if (started) updateStatus();
 
         // GLB 애니메이션 재생
         if (gltf.animations.length > 0) {
@@ -747,6 +791,8 @@
 
       (error) => {
         console.log("GLB 없음 또는 로딩 실패");
+        modelFailed = true;
+        if (started) updateStatus();
       }
 
     );
@@ -759,7 +805,7 @@
 
       if (video && videoReady && !videoFailed) {
 
-        soundButton.style.display = "block";
+        soundButton.style.display = "grid";
 
         updateSoundButton();
 
@@ -793,7 +839,7 @@
 
       starting = true;
 
-      status.textContent = "카메라 권한 확인 중...";
+      setStatus("카메라 권한 확인 중…");
       startButton.style.display = "none";
 
       try {
@@ -822,7 +868,8 @@
 
         starting = false;
 
-        status.textContent = "카메라를 시작할 수 없습니다";
+        setStatus("카메라를 시작할 수 없어요", "error");
+        scanGuide.classList.remove("visible");
         startButton.style.display = "block";
 
       }
@@ -844,7 +891,7 @@
       // 영상 크기도 초기화
       backgroundMoveGroup.scale.set(1, 1, 1);
 
-      // 이미지 위치(영상 아래쪽 기본 위치) 및 크기 초기화
+      // 비눗방울 위치 및 크기 초기화
       imageMoveGroup.position.copy(imageHome);
       imageMoveGroup.scale.set(1, 1, 1);
 
@@ -1069,7 +1116,7 @@
 
       }
 
-      if (imageMesh) {
+      if (imageMesh && imageMesh.visible) {
 
         const imageHits = dragRaycaster.intersectObject(
           imageMesh,
@@ -1165,13 +1212,13 @@
 
         // 어떤 대상이 선택됐는지 상단 상태 문구로 표시
         if (dragTargetGroup === modelMoveGroup) {
-          status.textContent = "이동 중: 오브젝트";
+          setStatus("뮤 위치 조정 중", "found");
         } else if (dragTargetGroup === imageMoveGroup) {
-          status.textContent = "이동 중: 이미지";
+          setStatus("비눗방울 위치 조정 중", "found");
         } else if (dragTargetGroup === backgroundMoveGroup) {
-          status.textContent = "이동 중: 영상";
+          setStatus("영상 위치 조정 중", "found");
         } else {
-          status.textContent = "이동 대상 없음";
+          setStatus("같은 콘텐츠를 두 손가락으로 잡아주세요", "found");
         }
 
         dragHasPrev = (mid && dragTargetGroup)
