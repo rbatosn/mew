@@ -153,8 +153,12 @@
     anchor.group.add(backgroundMoveGroup);
     anchor.group.add(imageMoveGroup);
 
-    // 비눗방울은 뮤의 초기 중심에 배치하고 영상은 아래쪽에 배치
-    const imageHome = new THREE.Vector3(0, 0, 0);
+    // 포스터 기준 기본 배치
+    // 뮤: 상단 타이틀 아래의 빈 공간
+    // 영상: QR 근처 우하단 영역
+    const modelHome = new THREE.Vector3(0, 0.12, 0);
+    const imageHome = modelHome.clone();
+    const videoHome = new THREE.Vector3(0.29, -0.30, 0);
 
     // 조명
     scene.add(
@@ -169,14 +173,13 @@
     scene.add(directionalLight);
 
     // 콘텐츠 설정
-    const TARGET_MODEL_SIZE = 1.00;
-    const MODEL_HEIGHT_OFFSET = 0.03;
-    const MODEL_VERTICAL_OFFSET = 0.35;
-    const VIDEO_TOP_GAP = 0.20;
-    const BUBBLE_SCALE = 1.18;      // 모델의 경계 대각선 대비 비눗방울 크기
+    const TARGET_MODEL_SIZE = 0.52;
+    const MODEL_HEIGHT_OFFSET = 0.01;
+    const MODEL_VERTICAL_OFFSET = modelHome.y;
+    const BUBBLE_SCALE = 1.10;      // 모델을 살짝 감싸는 크기
     const BUBBLE_OPACITY = 1.0;     // PNG 자체 투명도 유지
     const BUBBLE_Y_OFFSET = 0.0;    // 비눗방울 중심 높이 조절
-    const BUBBLE_VIDEO_GAP = 0.225; // 비눗방울 아래와 영상 사이 간격
+    const VIDEO_BASE_SCALE = 0.38;  // QR 옆에 작은 보조 영상 크기
     // 콘텐츠 urls
     const VIDEO_FILE = "./background.mp4";
     const IMAGE_FILE = "./bubble.png";
@@ -249,9 +252,9 @@
       discovered = found;
     }
 
-    // 초기 모델 경계에 맞춰 비눗방울을 배치하고, 영상이 겹칠 경우에만 아래로 이동.
-    // 기존의 개별 이동/핀치 조작은 유지합니다.
+    // 포스터 위 고정 배치: 비눗방울은 뮤를 감싸고, 영상은 QR 근처 우하단에 작게 배치합니다.
     function layoutBubbleAndVideo() {
+      imageMoveGroup.position.copy(imageHome);
       if (imageMesh) {
         imageMesh.visible = !!bubbleBounds;
         if (bubbleBounds) {
@@ -260,12 +263,9 @@
           imageMesh.position.set(0, bubbleBounds.y + BUBBLE_Y_OFFSET, MODEL_HEIGHT_OFFSET);
         }
       }
-      if (backgroundMesh && videoRatio !== null && bubbleBounds && imageMesh) {
-        const bubbleHeight = bubbleBounds.diameter * BUBBLE_SCALE * Math.max(1, 1 / imageAspect);
-        const bottom = bubbleBounds.y + BUBBLE_Y_OFFSET - bubbleHeight / 2;
-        const newHomeY = Math.min(-VIDEO_TOP_GAP, bottom - BUBBLE_VIDEO_GAP) - videoRatio / 2;
-        backgroundMoveGroup.position.y += newHomeY - videoHomeY;
-        videoHomeY = newHomeY;
+      if (backgroundMesh) {
+        backgroundMoveGroup.position.copy(videoHome);
+        backgroundMoveGroup.scale.setScalar(VIDEO_BASE_SCALE);
       }
     }
 
@@ -333,9 +333,9 @@
       plane.position.set(0, 0, 0);
       plane.renderOrder = 0;
 
-      // 영상의 윗변이 뮤 아래쪽에 오도록 영상 그룹을 아래로 이동
-      videoHomeY = -(ratio / 2 + VIDEO_TOP_GAP);
-      backgroundMoveGroup.position.set(0, videoHomeY, 0);
+      // 포스터의 QR 옆에 작게 배치
+      backgroundMoveGroup.position.copy(videoHome);
+      backgroundMoveGroup.scale.setScalar(VIDEO_BASE_SCALE);
 
       backgroundMoveGroup.add(plane);
 
@@ -768,10 +768,10 @@
         orientationGroup.add(modelRoot);
 
         modelMoveGroup.add(orientationGroup);
-        modelMoveGroup.position.set(0, MODEL_VERTICAL_OFFSET, 0);
+        modelMoveGroup.position.copy(modelHome);
         bubbleBounds = {
           diameter: Math.hypot(size.x, size.y, size.z) * initialFitScale,
-          y: MODEL_VERTICAL_OFFSET + size.y * initialFitScale / 2
+          y: size.y * initialFitScale / 2
         };
         layoutBubbleAndVideo();
         if (started) updateStatus();
@@ -885,11 +885,11 @@
     document.getElementById("reset").addEventListener("click", () => {
 
       // 이동한 위치 초기화 (모델/배경 모두, 모델이 없어도 배경 위치는 초기화)
-      modelMoveGroup.position.set(0, MODEL_VERTICAL_OFFSET, 0);
-      backgroundMoveGroup.position.set(0, videoHomeY, 0);
+      modelMoveGroup.position.copy(modelHome);
+      backgroundMoveGroup.position.copy(videoHome);
 
       // 영상 크기도 초기화
-      backgroundMoveGroup.scale.set(1, 1, 1);
+      backgroundMoveGroup.scale.setScalar(VIDEO_BASE_SCALE);
 
       // 비눗방울 위치 및 크기 초기화
       imageMoveGroup.position.copy(imageHome);
