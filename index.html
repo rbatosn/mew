@@ -157,9 +157,9 @@
     // 사용자가 확인한 디폴트 화면 기준
     // 버블은 포스터 중앙-하단 쪽에 고정하고,
     // 뮤는 그 안으로 들어가도록 별도로 배치합니다.
-    const modelHome = new THREE.Vector3(-0.01, -0.27, 0); // 로딩 후 모델 중심을 버블 중심에 정렬
-    const imageHome = new THREE.Vector3(-0.01, -0.27, 0);
-    const videoHome = new THREE.Vector3(0.34, -0.63, 0);
+    const modelHome = new THREE.Vector3(-0.01, -0.22, 0); // 로딩 후 모델 중심을 버블 중심에 정렬
+    const imageHome = new THREE.Vector3(-0.01, -0.22, 0);
+    const videoHome = new THREE.Vector3(0.34, -0.58, 0);
 
     // 조명
     scene.add(
@@ -777,7 +777,7 @@
         // 확대된 모델의 중심을 기존 비눗방울 중심에 정렬
         modelHome.set(
           imageHome.x,
-          imageHome.y + bubbleBounds.y + BUBBLE_Y_OFFSET - size.y * initialFitScale / 2 - 0.10,
+          imageHome.y + bubbleBounds.y + BUBBLE_Y_OFFSET - size.y * initialFitScale / 2 - 0.08,
           0
         );
         modelMoveGroup.position.copy(modelHome);
