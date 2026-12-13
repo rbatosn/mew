@@ -157,9 +157,9 @@
     // 사용자가 확인한 디폴트 화면 기준
     // 버블은 포스터 중앙-하단 쪽에 고정하고,
     // 뮤는 그 안으로 들어가도록 별도로 배치합니다.
-    const modelHome = new THREE.Vector3(0.00, -0.02, 0);
+    const modelHome = new THREE.Vector3(-0.01, -0.27, 0); // 로딩 후 모델 중심을 버블 중심에 정렬
     const imageHome = new THREE.Vector3(-0.01, -0.27, 0);
-    const videoHome = new THREE.Vector3(0.24, -0.34, 0);
+    const videoHome = new THREE.Vector3(0.24, -0.43, 0);
 
     // 조명
     scene.add(
@@ -174,9 +174,9 @@
     scene.add(directionalLight);
 
     // 콘텐츠 설정
-    const TARGET_MODEL_SIZE = 0.44;
+    const BUBBLE_REFERENCE_MODEL_SIZE = 0.44; // 버블 기존 위치와 크기 유지
+    const TARGET_MODEL_SIZE = 0.66; // 기존 모델의 1.5배
     const MODEL_HEIGHT_OFFSET = 0.01;
-    const MODEL_VERTICAL_OFFSET = modelHome.y;
     const BUBBLE_SCALE = 1.22;      // 모델을 충분히 감싸는 크기
     const BUBBLE_OPACITY = 1.0;     // PNG 자체 투명도 유지
     const BUBBLE_Y_OFFSET = 0.0;    // 비눗방울 중심 높이 조절
@@ -748,18 +748,16 @@
 
         initialFitScale = TARGET_MODEL_SIZE / maxDimension;
 
-        // 밑면 기준 위치
-        model.position.set(
-          -center.x,
-          -box.min.y,
-          -center.z
-        );
+        // 원본 GLB 변환을 보존하고 별도 그룹에서 중심 보정
+        const centeredModel = new THREE.Group();
+        centeredModel.position.set(-center.x, -box.min.y, -center.z);
+        centeredModel.add(model);
 
         // 크기 및 회전 조작 그룹
         modelRoot = new THREE.Group();
 
         modelRoot.scale.setScalar(initialFitScale);
-        modelRoot.add(model);
+        modelRoot.add(centeredModel);
 
         // 기존 방향 및 위치 유지
         const orientationGroup = new THREE.Group();
@@ -770,11 +768,19 @@
         orientationGroup.add(modelRoot);
 
         modelMoveGroup.add(orientationGroup);
-        modelMoveGroup.position.copy(modelHome);
+        // 모델 확대와 무관하게 기존 비눗방울의 크기 및 중심 유지
+        const bubbleReferenceScale = BUBBLE_REFERENCE_MODEL_SIZE / maxDimension;
         bubbleBounds = {
-          diameter: Math.hypot(size.x, size.y, size.z) * initialFitScale,
-          y: size.y * initialFitScale / 2
+          diameter: Math.hypot(size.x, size.y, size.z) * bubbleReferenceScale,
+          y: size.y * bubbleReferenceScale / 2
         };
+        // 확대된 모델의 중심을 기존 비눗방울 중심에 정렬
+        modelHome.set(
+          imageHome.x,
+          imageHome.y + bubbleBounds.y + BUBBLE_Y_OFFSET - size.y * initialFitScale / 2,
+          0
+        );
+        modelMoveGroup.position.copy(modelHome);
         layoutBubbleAndVideo();
         if (started) updateStatus();
 
