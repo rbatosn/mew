@@ -154,11 +154,12 @@
     anchor.group.add(imageMoveGroup);
 
     // 포스터 기준 기본 배치
-    // 뮤: 상단 타이틀 아래의 빈 공간
-    // 영상: QR 근처 우하단 영역
-    const modelHome = new THREE.Vector3(0, 0.12, 0);
-    const imageHome = modelHome.clone();
-    const videoHome = new THREE.Vector3(0.29, -0.30, 0);
+    // 사용자가 확인한 디폴트 화면 기준
+    // 버블은 포스터 중앙-하단 쪽에 고정하고,
+    // 뮤는 그 안으로 들어가도록 별도로 배치합니다.
+    const modelHome = new THREE.Vector3(0.00, -0.02, 0);
+    const imageHome = new THREE.Vector3(-0.01, -0.27, 0);
+    const videoHome = new THREE.Vector3(0.24, -0.34, 0);
 
     // 조명
     scene.add(
@@ -173,13 +174,13 @@
     scene.add(directionalLight);
 
     // 콘텐츠 설정
-    const TARGET_MODEL_SIZE = 0.52;
+    const TARGET_MODEL_SIZE = 0.44;
     const MODEL_HEIGHT_OFFSET = 0.01;
     const MODEL_VERTICAL_OFFSET = modelHome.y;
-    const BUBBLE_SCALE = 1.10;      // 모델을 살짝 감싸는 크기
+    const BUBBLE_SCALE = 1.22;      // 모델을 충분히 감싸는 크기
     const BUBBLE_OPACITY = 1.0;     // PNG 자체 투명도 유지
     const BUBBLE_Y_OFFSET = 0.0;    // 비눗방울 중심 높이 조절
-    const VIDEO_BASE_SCALE = 0.38;  // QR 옆에 작은 보조 영상 크기
+    const VIDEO_BASE_SCALE = 0.30;  // QR 옆 작은 보조 영상 크기
     // 콘텐츠 urls
     const VIDEO_FILE = "./background.mp4";
     const IMAGE_FILE = "./bubble.png";
@@ -252,7 +253,8 @@
       discovered = found;
     }
 
-    // 포스터 위 고정 배치: 비눗방울은 뮤를 감싸고, 영상은 QR 근처 우하단에 작게 배치합니다.
+    // 포스터 위 고정 배치: 비눗방울은 사용자가 정한 위치에 고정하고,
+    // 모델은 그 안에 들어가도록 별도로 배치합니다.
     function layoutBubbleAndVideo() {
       imageMoveGroup.position.copy(imageHome);
       if (imageMesh) {
